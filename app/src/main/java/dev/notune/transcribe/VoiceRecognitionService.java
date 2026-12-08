@@ -13,6 +13,8 @@ import android.util.Log;
 
 import java.util.ArrayList;
 
+import dev.notune.transcribe.cleanup.CleanupPipeline;
+
 /**
  * Exposes the offline transcriber as a system speech-to-text provider via
  * {@link android.speech.RecognitionService}. This is the API that keyboards
@@ -180,15 +182,18 @@ public class VoiceRecognitionService extends RecognitionService {
         }
 
         public void onResults(String text) {
-            post(cb -> {
+            // The recognizer is done with stage 1, so the optional stage 2 can
+            // run over its text. Whatever comes back (cleaned text, or the raw
+            // transcript when cleanup is off or fails) is reported as the result.
+            CleanupPipeline.cleanAsync(VoiceRecognitionService.this, text, finalText -> post(cb -> {
                 ArrayList<String> hypotheses = new ArrayList<>();
-                hypotheses.add(text);
+                hypotheses.add(finalText);
                 Bundle bundle = new Bundle();
                 bundle.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, hypotheses);
                 // Some clients drop results without a score per hypothesis.
                 bundle.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{1.0f});
                 cb.results(bundle);
-            }, true);
+            }, true));
         }
 
         public void onError(int errorCode) {
