@@ -18,10 +18,15 @@ import android.widget.RadioButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
+
+import dev.notune.transcribe.cleanup.CleanupModelStore;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -103,6 +108,14 @@ public class ModelsActivity extends AppCompatActivity {
     private TextView importText;
     private Button importButton;
     private Spinner languageSpinner;
+    private Button cleanupImportButton;
+    private Button cleanupDeleteButton;
+    private MaterialSwitch cleanupSwitch;
+    private TextView cleanupStatus;
+
+    private final ActivityResultLauncher<String[]> cleanupPicker =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+                    uri -> cleanupPickResult(uri));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -133,6 +146,7 @@ public class ModelsActivity extends AppCompatActivity {
 
         setupLanguageSpinner();
         setupThreadsSpinner();
+        setupCleanup();
 
         com.google.android.material.materialswitch.MaterialSwitch translateSwitch =
                 findViewById(R.id.switch_translate);
@@ -329,6 +343,58 @@ public class ModelsActivity extends AppCompatActivity {
                     } else {
                         refreshList();
                     }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    // --- Text cleanup model -------------------------------------------------
+
+    private void setupCleanup() {
+        cleanupImportButton = findViewById(R.id.btn_cleanup_import);
+        cleanupDeleteButton = findViewById(R.id.btn_cleanup_delete);
+        cleanupSwitch = findViewById(R.id.switch_cleanup);
+        cleanupStatus = findViewById(R.id.txt_cleanup_status);
+
+        cleanupImportButton.setOnClickListener(v -> cleanupPicker.launch(new String[]{"*/*"}));
+        cleanupDeleteButton.setOnClickListener(v -> confirmCleanupDelete());
+        refreshCleanup();
+    }
+
+    private void refreshCleanup() {
+        boolean present = CleanupModelStore.exists(this);
+        cleanupSwitch.setOnCheckedChangeListener(null);
+        cleanupSwitch.setEnabled(present);
+        cleanupSwitch.setChecked(present && CleanupModelStore.isEnabled(this));
+        cleanupSwitch.setOnCheckedChangeListener(
+                (btn, checked) -> CleanupModelStore.setEnabled(this, checked));
+        cleanupDeleteButton.setEnabled(present);
+        cleanupStatus.setText(present
+                ? getString(R.string.cleanup_model_present,
+                        Formatter.formatShortFileSize(this, CleanupModelStore.file(this).length()))
+                : getString(R.string.cleanup_no_model));
+    }
+
+    private void cleanupPickResult(Uri uri) {
+        if (uri == null) return;
+        cleanupImportButton.setEnabled(false);
+        new Thread(() -> {
+            boolean ok = CleanupModelStore.importFrom(getApplicationContext(), uri);
+            runOnUiThread(() -> {
+                cleanupImportButton.setEnabled(true);
+                snackbar(getString(ok ? R.string.cleanup_import_done : R.string.cleanup_import_failed));
+                refreshCleanup();
+            });
+        }, "cleanup-model-import").start();
+    }
+
+    private void confirmCleanupDelete() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cleanup_delete)
+                .setMessage(R.string.cleanup_delete_confirm)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    CleanupModelStore.delete(this);
+                    refreshCleanup();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

@@ -152,4 +152,15 @@
     <string name="subs_grant_overlay">Разрешите «Поверх других приложений»</string>
     <string name="subs_overlay_required">Для живых субтитров нужно разрешение «Поверх других приложений»</string>
     <string name="subs_capture_denied">Запись экрана запрещена</string>
+    <string name="cleanup_section">Очистка текста</string>
+    <string name="cleanup_desc">Необязательная вторая модель, которая причёсывает распознанный текст перед вставкой. Импортируйте любую скачанную модель GGUF; всё остаётся на этом устройстве.</string>
+    <string name="cleanup_no_model">Модель очистки не импортирована.</string>
+    <string name="cleanup_model_present">Импортировано: cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Импортировать модель очистки (.gguf)</string>
+    <string name="cleanup_import_done">Модель очистки импортирована.</string>
+    <string name="cleanup_import_failed">Не удалось импортировать: файл не GGUF или копирование прервано.</string>
+    <string name="cleanup_enabled">Включить очистку</string>
+    <string name="cleanup_enabled_desc">Действует, только пока импортирована модель очистки.</string>
+    <string name="cleanup_delete">Удалить модель очистки</string>
+    <string name="cleanup_delete_confirm">Удалить модель очистки из хранилища приложения?</string>
 </resources>

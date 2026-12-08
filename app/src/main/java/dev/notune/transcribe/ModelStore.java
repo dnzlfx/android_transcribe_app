@@ -26,6 +26,9 @@ public final class ModelStore {
     /** Engine status when there is nothing to load (NO_MODEL_STATUS in src/engine.rs). */
     public static final String NO_MODEL_STATUS = "Error: no speech model installed";
 
+    /** The text-cleanup model: stored beside the speech models, never listed as one. */
+    public static final String CLEANUP_MODEL_FILE = "cleanup.gguf";
+
     /** The bundled model, offered as the first download when it isn't bundled. */
     public static final String RECOMMENDED_NAME = "Parakeet TDT 0.6B v3";
     public static final String RECOMMENDED_SIZE = "485 MB";
@@ -68,7 +71,8 @@ public final class ModelStore {
     /** File names of the imported models, sorted for display. */
     public static List<String> importedModels(Context ctx) {
         List<String> names = new ArrayList<>();
-        File[] files = modelsDir(ctx).listFiles((dir, name) -> isGguf(name));
+        File[] files = modelsDir(ctx).listFiles(
+                (dir, name) -> isGguf(name) && !CLEANUP_MODEL_FILE.equals(name));
         if (files != null) {
             for (File f : files) names.add(f.getName());
         }

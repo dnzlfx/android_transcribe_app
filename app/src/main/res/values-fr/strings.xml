@@ -152,4 +152,15 @@
     <string name="subs_grant_overlay">Veuillez autoriser « Afficher par-dessus les autres applis »</string>
     <string name="subs_overlay_required">Les sous-titres en direct nécessitent l\'autorisation « Afficher par-dessus les autres applis »</string>
     <string name="subs_capture_denied">La capture d\'écran a été refusée</string>
+    <string name="cleanup_section">Nettoyage du texte</string>
+    <string name="cleanup_desc">Second modèle facultatif qui peaufine le texte transcrit avant son insertion. Importez n\'importe quel modèle GGUF téléchargé ; tout reste sur cet appareil.</string>
+    <string name="cleanup_no_model">Aucun modèle de nettoyage importé.</string>
+    <string name="cleanup_model_present">Importé : cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Importer un modèle de nettoyage (.gguf)</string>
+    <string name="cleanup_import_done">Modèle de nettoyage importé.</string>
+    <string name="cleanup_import_failed">Échec de l\'import : fichier non GGUF ou copie interrompue.</string>
+    <string name="cleanup_enabled">Activer le nettoyage</string>
+    <string name="cleanup_enabled_desc">Ne s\'applique que tant qu\'un modèle de nettoyage est importé.</string>
+    <string name="cleanup_delete">Supprimer le modèle de nettoyage</string>
+    <string name="cleanup_delete_confirm">Supprimer le modèle de nettoyage du stockage de l\'application ?</string>
 </resources>

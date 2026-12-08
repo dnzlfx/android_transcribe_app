@@ -72,6 +72,17 @@
     <string name="model_desc_whisper_turbo">99 languages, most accurate in this list; can\'t translate</string>
     <string name="model_desc_browse">Browse all transcribe.cpp models</string>
     <string name="models_no_browser">No browser found to open the link.</string>
+    <string name="cleanup_section">Text cleanup</string>
+    <string name="cleanup_desc">Optional second model that tidies the transcribed text before it is inserted. Import any GGUF model you\'ve downloaded; everything stays on this device.</string>
+    <string name="cleanup_no_model">No cleanup model imported.</string>
+    <string name="cleanup_model_present">Imported: cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Import cleanup model (.gguf)</string>
+    <string name="cleanup_import_done">Cleanup model imported.</string>
+    <string name="cleanup_import_failed">Import failed: not a GGUF file or the copy was interrupted.</string>
+    <string name="cleanup_enabled">Enable cleanup</string>
+    <string name="cleanup_enabled_desc">Only takes effect while a cleanup model is imported.</string>
+    <string name="cleanup_delete">Delete cleanup model</string>
+    <string name="cleanup_delete_confirm">Delete the cleanup model from the app\'s storage?</string>
     <string name="models_delete">Delete model</string>
     <string name="models_delete_confirm">Delete %1$s from the app\'s storage?</string>
     <string name="models_language_section">Language</string>
