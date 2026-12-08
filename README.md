@@ -1,4 +1,10 @@
-# Offline Voice Input (Android)
+# Koe
+
+**Koe** — modified fork of [`notune/android_transcribe_app`](https://github.com/notune/android_transcribe_app) by Noah Mühl, MIT licensed.
+
+This fork adds an optional second `.gguf` LLM that cleans up dictated text on-device: cleanup modes and per-mode word replacement.
+
+Not proposed upstream — this is an alternative build maintained by [`dnzlfx`](https://github.com/dnzlfx).
 
 An offline, privacy-focused speech-to-text tool for Android, built with Rust. Tap the microphone on the keyboard you already use — your speech is transcribed entirely on-device and typed into any app. Also includes live subtitles and an optional dedicated voice keyboard.
 
@@ -34,7 +40,7 @@ height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%2
 
 ### Voice input in any app (recommended)
 
-1. Open **Offline Voice Input** once and grant the microphone permission. The home screen shows a **Voice input** status — green when you're ready to go.
+1. Open **Koe** once and grant the microphone permission. The home screen shows a **Voice input** status — green when you're ready to go.
 2. In any app, tap the **microphone** on your keyboard (e.g. Microsoft SwiftKey) or the voice-search mic on a website. A compact panel slides up over the app you're in, you speak, and your words are inserted as text. Tap to stop — or enable *Auto-stop after silence* in the app's settings to have it stop by itself.
 
 The app plugs into Android's speech-to-text in **three** ways, so it works with a wide range of keyboards and apps:
@@ -51,13 +57,13 @@ Tap **Try voice input** on the home screen to test the whole flow in one tap.
 
 - **Microsoft SwiftKey** (not open source) opens the compact voice panel directly, like website voice search does. If SwiftKey's own voice typing opens instead, go to SwiftKey Settings → *Rich input* → turn off **Multi-modal voice typing**.
 - **AnySoftKeyboard** is the open-source way to get the panel: its mic key fires the standard speech intent as long as no *voice keyboard* is enabled on the system. (If one is enabled — ours or Google's — it switches to that instead.)
-- **HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard, Unexpected Keyboard:** their mic key never opens the panel — it switches to the system *voice input keyboard*. Enable the **Offline Voice Input** keyboard (see below) and it opens automatically; its keyboard-switch key takes you back. **FUTO Keyboard** ships its own built-in voice input.
+- **HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard, Unexpected Keyboard:** their mic key never opens the panel — it switches to the system *voice input keyboard*. Enable the **Koe** keyboard (see below) and it opens automatically; its keyboard-switch key takes you back. **FUTO Keyboard** ships its own built-in voice input.
 - **Gboard:** only uses Google's own voice typing, so it can't hand speech to this app at all.
-- If Android shows a chooser, pick **Offline Voice Input** and tap **Always**. If another app always opens, clear its default in *Settings → Apps*.
+- If Android shows a chooser, pick **Koe** and tap **Always**. If another app always opens, clear its default in *Settings → Apps*.
 
 ### Dedicated voice keyboard (optional)
 
-Prefer voice input as its own keyboard? Enable the **Offline Voice Input** keyboard via *Open Keyboard Settings* on the home screen, switch to it from your keyboard switcher, then tap **Tap to Record**. By default the recording keeps running even if you switch apps or the keyboard closes (turn off *Record in background* in settings if you don't want that) — the text is inserted when you come back.
+Prefer voice input as its own keyboard? Enable the **Koe** keyboard via *Open Keyboard Settings* on the home screen, switch to it from your keyboard switcher, then tap **Tap to Record**. By default the recording keeps running even if you switch apps or the keyboard closes (turn off *Record in background* in settings if you don't want that) — the text is inserted when you come back.
 
 ### Live subtitles
 
