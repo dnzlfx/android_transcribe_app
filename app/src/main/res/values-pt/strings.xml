@@ -152,4 +152,15 @@
     <string name="subs_grant_overlay">Permita “Sobrepor a outros apps”</string>
     <string name="subs_overlay_required">As legendas ao vivo precisam da permissão “Sobrepor a outros apps”</string>
     <string name="subs_capture_denied">A captura de tela foi negada</string>
+    <string name="cleanup_section">Limpeza de texto</string>
+    <string name="cleanup_desc">Segundo modelo opcional que aprimora o texto transcrito antes de ser inserido. Importe qualquer modelo GGUF que tenha descarregado; tudo fica neste dispositivo.</string>
+    <string name="cleanup_no_model">Nenhum modelo de limpeza importado.</string>
+    <string name="cleanup_model_present">Importado: cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Importar modelo de limpeza (.gguf)</string>
+    <string name="cleanup_import_done">Modelo de limpeza importado.</string>
+    <string name="cleanup_import_failed">Falha na importação: não é um ficheiro GGUF ou a cópia foi interrompida.</string>
+    <string name="cleanup_enabled">Ativar limpeza</string>
+    <string name="cleanup_enabled_desc">Só tem efeito enquanto houver um modelo de limpeza importado.</string>
+    <string name="cleanup_delete">Eliminar modelo de limpeza</string>
+    <string name="cleanup_delete_confirm">Eliminar o modelo de limpeza do armazenamento da app?</string>
 </resources>

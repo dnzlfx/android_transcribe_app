@@ -152,4 +152,15 @@
     <string name="subs_grant_overlay">Permite «Mostrar sobre otras apps»</string>
     <string name="subs_overlay_required">Los subtítulos en directo necesitan el permiso «Mostrar sobre otras apps»</string>
     <string name="subs_capture_denied">Se denegó la captura de pantalla</string>
+    <string name="cleanup_section">Limpieza de texto</string>
+    <string name="cleanup_desc">Segundo modelo opcional que pule el texto transcrito antes de insertarlo. Importa cualquier modelo GGUF que hayas descargado; todo permanece en este dispositivo.</string>
+    <string name="cleanup_no_model">No hay ningún modelo de limpieza importado.</string>
+    <string name="cleanup_model_present">Importado: cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Importar modelo de limpieza (.gguf)</string>
+    <string name="cleanup_import_done">Modelo de limpieza importado.</string>
+    <string name="cleanup_import_failed">Error al importar: no es un archivo GGUF o la copia se interrumpió.</string>
+    <string name="cleanup_enabled">Activar limpieza</string>
+    <string name="cleanup_enabled_desc">Solo surte efecto mientras haya un modelo de limpieza importado.</string>
+    <string name="cleanup_delete">Eliminar modelo de limpieza</string>
+    <string name="cleanup_delete_confirm">¿Eliminar el modelo de limpieza del almacenamiento de la app?</string>
 </resources>

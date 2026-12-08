@@ -152,4 +152,15 @@
     <string name="subs_grant_overlay">Bitte erlaube „Über anderen Apps einblenden“</string>
     <string name="subs_overlay_required">Live-Untertitel benötigen die Berechtigung „Über anderen Apps einblenden“</string>
     <string name="subs_capture_denied">Bildschirmaufnahme wurde abgelehnt</string>
+    <string name="cleanup_section">Textbereinigung</string>
+    <string name="cleanup_desc">Optionales zweites Modell, das den transkribierten Text vor dem Einfügen glättet. Importiere ein beliebiges heruntergeladenes GGUF-Modell; alles bleibt auf diesem Gerät.</string>
+    <string name="cleanup_no_model">Kein Bereinigungsmodell importiert.</string>
+    <string name="cleanup_model_present">Importiert: cleanup.gguf (%1$s)</string>
+    <string name="cleanup_import">Bereinigungsmodell importieren (.gguf)</string>
+    <string name="cleanup_import_done">Bereinigungsmodell importiert.</string>
+    <string name="cleanup_import_failed">Import fehlgeschlagen: keine GGUF-Datei oder die Kopie wurde unterbrochen.</string>
+    <string name="cleanup_enabled">Bereinigung aktivieren</string>
+    <string name="cleanup_enabled_desc">Wirkt nur, solange ein Bereinigungsmodell importiert ist.</string>
+    <string name="cleanup_delete">Bereinigungsmodell löschen</string>
+    <string name="cleanup_delete_confirm">Bereinigungsmodell aus dem App-Speicher löschen?</string>
 </resources>
