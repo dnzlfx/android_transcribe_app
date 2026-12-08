@@ -5,10 +5,10 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="0.0430083"
-        android:scaleY="0.0430083"
-        android:translateX="18.0"
-        android:translateY="18.3412">
+        android:scaleX="0.0365"
+        android:scaleY="0.0365"
+        android:translateX="23.448"
+        android:translateY="23.737">
         <path
             android:fillColor="#16181A"
             android:fillType="nonZero"
