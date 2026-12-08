@@ -649,6 +649,14 @@
                                 android:text="@string/subtitle_lines_all"/>
                         </RadioGroup>
                     </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fork_attribution"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:layout_marginTop="24dp"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
