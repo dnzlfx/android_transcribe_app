@@ -175,6 +175,7 @@ The built-in Parakeet TDT GGUF model (~485 MB) is automatically downloaded from 
     - GGUF conversion by [handy-computer](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf).
     - Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Inference Backend:** [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) by CJ Pais / Handy Computer.
+- **App icon:** [Caduceus Silhouette](https://openclipart.org/detail/267799/caduceus-silhouette) by GDJ, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) — public domain, recolored to a single tone.
 
 ## License
 
