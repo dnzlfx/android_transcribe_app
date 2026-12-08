@@ -95,7 +95,8 @@ public final class CleanupPipeline {
      */
     public static void cleanAsync(Context ctx, String raw, Consumer<String> sink) {
         final Context app = ctx.getApplicationContext();
-        if (raw == null || raw.trim().isEmpty() || !CleanupModelStore.isEnabled(app)) {
+        if (raw == null || raw.trim().isEmpty()
+                || !CleanupModelStore.isEnabled(app) || !CleanupModelStore.exists(app)) {
             deliver(sink, raw);
             return;
         }
