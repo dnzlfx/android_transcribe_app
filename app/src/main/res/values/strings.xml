@@ -170,4 +170,32 @@
     <string name="subs_grant_overlay">Please allow “Display over other apps”</string>
     <string name="subs_overlay_required">Live subtitles need the “Display over other apps” permission</string>
     <string name="subs_capture_denied">Screen capture was denied</string>
+
+    <!-- Cleanup modes -->
+    <string name="cleanup_mode_label">Cleanup mode</string>
+    <string name="cleanup_mode_title">Cleanup mode</string>
+    <string name="cleanup_mode_base">Base</string>
+    <string name="cleanup_mode_formal">Formal</string>
+    <string name="cleanup_mode_casual">Casual</string>
+    <string name="cleanup_mode_token_saver">Token saver</string>
+    <string name="cleanup_pairs">Replacements</string>
+    <string name="cleanup_pairs_title">Replacements for “%1$s”</string>
+    <string name="cleanup_pair_add">Add rule</string>
+    <string name="cleanup_pair_edit">Edit rule</string>
+    <string name="cleanup_pair_delete">Delete rule</string>
+    <string name="cleanup_hint_pair">source =&gt; target</string>
+    <string name="cleanup_hint_id">Identifier (a-z, 0-9, _)</string>
+    <string name="cleanup_hint_name">Name</string>
+    <string name="cleanup_hint_instruction">Instruction</string>
+    <string name="cleanup_new_mode">New mode</string>
+    <string name="cleanup_new_mode_title">New cleanup mode</string>
+    <string name="cleanup_edit_mode">Edit instruction</string>
+    <string name="cleanup_edit_mode_title">Instruction</string>
+    <string name="cleanup_delete_mode">Delete mode</string>
+    <string name="cleanup_delete_mode_confirm">Delete this mode and its replacements?</string>
+    <string name="cleanup_err_id_invalid">Identifier must be 1-32 characters: a-z, 0-9, _</string>
+    <string name="cleanup_err_id_taken">That identifier is reserved or already in use</string>
+    <string name="cleanup_err_pair_format">Use the format source =&gt; target, with both sides filled in</string>
+    <string name="cleanup_err_required">Name and instruction cannot be empty</string>
+    <string name="cleanup_builtin_readonly">Built-in modes have a fixed instruction</string>
 </resources>

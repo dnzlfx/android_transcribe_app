@@ -163,4 +163,32 @@
     <string name="cleanup_enabled_desc">Ne s\'applique que tant qu\'un modèle de nettoyage est importé.</string>
     <string name="cleanup_delete">Supprimer le modèle de nettoyage</string>
     <string name="cleanup_delete_confirm">Supprimer le modèle de nettoyage du stockage de l\'application ?</string>
+
+    <!-- Cleanup modes -->
+    <string name="cleanup_mode_label">Mode de nettoyage</string>
+    <string name="cleanup_mode_title">Mode de nettoyage</string>
+    <string name="cleanup_mode_base">Base</string>
+    <string name="cleanup_mode_formal">Formel</string>
+    <string name="cleanup_mode_casual">Décontracté</string>
+    <string name="cleanup_mode_token_saver">Économie de tokens</string>
+    <string name="cleanup_pairs">Remplacements</string>
+    <string name="cleanup_pairs_title">Remplacements pour « %1$s »</string>
+    <string name="cleanup_pair_add">Ajouter une règle</string>
+    <string name="cleanup_pair_edit">Modifier la règle</string>
+    <string name="cleanup_pair_delete">Supprimer la règle</string>
+    <string name="cleanup_hint_pair">source =&gt; cible</string>
+    <string name="cleanup_hint_id">Identifiant (a-z, 0-9, _)</string>
+    <string name="cleanup_hint_name">Nom</string>
+    <string name="cleanup_hint_instruction">Instruction</string>
+    <string name="cleanup_new_mode">Nouveau mode</string>
+    <string name="cleanup_new_mode_title">Nouveau mode de nettoyage</string>
+    <string name="cleanup_edit_mode">Modifier l’instruction</string>
+    <string name="cleanup_edit_mode_title">Instruction</string>
+    <string name="cleanup_delete_mode">Supprimer le mode</string>
+    <string name="cleanup_delete_mode_confirm">Supprimer ce mode et ses remplacements ?</string>
+    <string name="cleanup_err_id_invalid">L’identifiant doit comporter 1 à 32 caractères : a-z, 0-9, _</string>
+    <string name="cleanup_err_id_taken">Cet identifiant est réservé ou déjà utilisé</string>
+    <string name="cleanup_err_pair_format">Utilisez le format source =&gt; cible, les deux côtés remplis</string>
+    <string name="cleanup_err_required">Le nom et l’instruction ne peuvent pas être vides</string>
+    <string name="cleanup_builtin_readonly">Les modes intégrés ont une instruction fixe</string>
 </resources>

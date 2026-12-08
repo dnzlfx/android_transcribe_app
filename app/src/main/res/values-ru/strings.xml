@@ -163,4 +163,32 @@
     <string name="cleanup_enabled_desc">Действует, только пока импортирована модель очистки.</string>
     <string name="cleanup_delete">Удалить модель очистки</string>
     <string name="cleanup_delete_confirm">Удалить модель очистки из хранилища приложения?</string>
+
+    <!-- Cleanup modes -->
+    <string name="cleanup_mode_label">Режим очистки</string>
+    <string name="cleanup_mode_title">Режим очистки</string>
+    <string name="cleanup_mode_base">Базовый</string>
+    <string name="cleanup_mode_formal">Формальный</string>
+    <string name="cleanup_mode_casual">Разговорный</string>
+    <string name="cleanup_mode_token_saver">Экономия токенов</string>
+    <string name="cleanup_pairs">Замены</string>
+    <string name="cleanup_pairs_title">Замены для «%1$s»</string>
+    <string name="cleanup_pair_add">Добавить правило</string>
+    <string name="cleanup_pair_edit">Изменить правило</string>
+    <string name="cleanup_pair_delete">Удалить правило</string>
+    <string name="cleanup_hint_pair">источник =&gt; замена</string>
+    <string name="cleanup_hint_id">Идентификатор (a-z, 0-9, _)</string>
+    <string name="cleanup_hint_name">Название</string>
+    <string name="cleanup_hint_instruction">Инструкция</string>
+    <string name="cleanup_new_mode">Новый режим</string>
+    <string name="cleanup_new_mode_title">Новый режим очистки</string>
+    <string name="cleanup_edit_mode">Изменить инструкцию</string>
+    <string name="cleanup_edit_mode_title">Инструкция</string>
+    <string name="cleanup_delete_mode">Удалить режим</string>
+    <string name="cleanup_delete_mode_confirm">Удалить этот режим и его замены?</string>
+    <string name="cleanup_err_id_invalid">Идентификатор: 1-32 символа, a-z, 0-9, _</string>
+    <string name="cleanup_err_id_taken">Этот идентификатор зарезервирован или уже занят</string>
+    <string name="cleanup_err_pair_format">Формат: источник =&gt; замена, обе части заполнены</string>
+    <string name="cleanup_err_required">Название и инструкция не могут быть пустыми</string>
+    <string name="cleanup_builtin_readonly">У встроенных режимов фиксированная инструкция</string>
 </resources>

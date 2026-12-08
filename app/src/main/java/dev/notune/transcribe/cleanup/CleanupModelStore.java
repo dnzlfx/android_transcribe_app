@@ -103,7 +103,8 @@ public final class CleanupModelStore {
     }
 
     // Same marker-file mechanism as ModelsActivity.readConfig/writeConfig.
-    private static String read(Context ctx, String name) {
+    // Package-private so CleanupModeStore reuses them instead of duplicating.
+    static String read(Context ctx, String name) {
         File f = new File(ctx.getFilesDir(), name);
         if (!f.exists()) return "";
         try {
@@ -113,7 +114,7 @@ public final class CleanupModelStore {
         }
     }
 
-    private static void write(Context ctx, String name, String value) {
+    static void write(Context ctx, String name, String value) {
         File f = new File(ctx.getFilesDir(), name);
         if (value == null || value.isEmpty()) {
             f.delete();

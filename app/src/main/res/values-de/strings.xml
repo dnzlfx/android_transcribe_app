@@ -163,4 +163,32 @@
     <string name="cleanup_enabled_desc">Wirkt nur, solange ein Bereinigungsmodell importiert ist.</string>
     <string name="cleanup_delete">Bereinigungsmodell löschen</string>
     <string name="cleanup_delete_confirm">Bereinigungsmodell aus dem App-Speicher löschen?</string>
+
+    <!-- Cleanup modes -->
+    <string name="cleanup_mode_label">Bereinigungsmodus</string>
+    <string name="cleanup_mode_title">Bereinigungsmodus</string>
+    <string name="cleanup_mode_base">Basis</string>
+    <string name="cleanup_mode_formal">Formal</string>
+    <string name="cleanup_mode_casual">Locker</string>
+    <string name="cleanup_mode_token_saver">Token-Sparmodus</string>
+    <string name="cleanup_pairs">Ersetzungen</string>
+    <string name="cleanup_pairs_title">Ersetzungen für „%1$s“</string>
+    <string name="cleanup_pair_add">Regel hinzufügen</string>
+    <string name="cleanup_pair_edit">Regel bearbeiten</string>
+    <string name="cleanup_pair_delete">Regel löschen</string>
+    <string name="cleanup_hint_pair">Quelle =&gt; Ziel</string>
+    <string name="cleanup_hint_id">Kennung (a-z, 0-9, _)</string>
+    <string name="cleanup_hint_name">Name</string>
+    <string name="cleanup_hint_instruction">Anweisung</string>
+    <string name="cleanup_new_mode">Neuer Modus</string>
+    <string name="cleanup_new_mode_title">Neuer Bereinigungsmodus</string>
+    <string name="cleanup_edit_mode">Anweisung bearbeiten</string>
+    <string name="cleanup_edit_mode_title">Anweisung</string>
+    <string name="cleanup_delete_mode">Modus löschen</string>
+    <string name="cleanup_delete_mode_confirm">Diesen Modus und seine Ersetzungen löschen?</string>
+    <string name="cleanup_err_id_invalid">Die Kennung muss 1-32 Zeichen lang sein: a-z, 0-9, _</string>
+    <string name="cleanup_err_id_taken">Diese Kennung ist reserviert oder bereits vergeben</string>
+    <string name="cleanup_err_pair_format">Format Quelle =&gt; Ziel verwenden, beide Seiten ausgefüllt</string>
+    <string name="cleanup_err_required">Name und Anweisung dürfen nicht leer sein</string>
+    <string name="cleanup_builtin_readonly">Integrierte Modi haben eine feste Anweisung</string>
 </resources>
