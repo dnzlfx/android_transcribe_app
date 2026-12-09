@@ -31,6 +31,9 @@ public class RustInputMethodService extends InputMethodService {
     
     private static final String TAG = "OfflineVoiceInput";
 
+    /** Dictation phase, independent of the engine's status strings. */
+    private final DictationStages stages = new DictationStages();
+
     static {
         try {
             System.loadLibrary("c++_shared");
@@ -393,6 +396,8 @@ public class RustInputMethodService extends InputMethodService {
                     try { stopRecording(); } catch (Throwable ignored) { }
                 }
                 updateRecordButtonUI(false);
+                // A cancelled dictation never reaches a commit callback.
+                stages.failed();
             } else {
                 // Default: keep recording in the background. The transcription
                 // is committed on return (or held in pendingCommitText).
@@ -448,7 +453,14 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private void updateRecordButtonUI(boolean recording) {
+        boolean changed = recording != isRecording;
         isRecording = recording;
+        // Only a real transition changes the phase: delivery calls this after
+        // committed(), and must not reopen STT once the text is published.
+        if (changed) {
+            if (recording) stages.recordingStarted();
+            else stages.recordingStopped();
+        }
         // Keep the screen awake while recording so it never sleeps mid-capture
         // and cuts the recording short. Cleared automatically once we stop.
         if (inputView != null) {
@@ -501,18 +513,32 @@ public class RustInputMethodService extends InputMethodService {
         mainHandler.post(() -> {
             Log.d(TAG, "Status: " + status);
             lastStatus = status;
+            if ("Ready".equals(status)) stages.stage1Done();
             updateUiState();
             if (pendingSwitchBack && status.startsWith("Error")) {
                 pendingSwitchBack = false;
                 switchAwayFromVoiceKeyboard();
             }
             if (status != null && status.startsWith("Error")) {
+                stages.failed();
                 releaseAudioFocus();
             }
         });
     }
 
     private void updateUiState() {
+        // Stage 2 is still running after the engine goes Ready: keep the
+        // processing indicator up until the text is actually inserted.
+        if (stages.cleaningUp()) {
+            if (statusView != null) statusView.setText(R.string.voice_processing);
+            if (hintView != null) hintView.setText(R.string.ime_tap_to_record);
+            if (progressBar != null) progressBar.setVisibility(View.GONE);
+            if (recordContainer != null) {
+                recordContainer.setEnabled(false);
+                recordContainer.setAlpha(0.5f);
+            }
+            return;
+        }
         boolean isLoading = lastStatus.contains("Loading") || lastStatus.contains("Initializing");
         boolean isWaiting = lastStatus.contains("Waiting");
         boolean isTranscribing = lastStatus.contains("Transcribing") || lastStatus.contains("Processing");
@@ -542,7 +568,7 @@ public class RustInputMethodService extends InputMethodService {
         // most errors are transient (no audio, storage was full while
         // extracting the model, mic busy), and the next attempt retries.
         if (recordContainer != null) {
-            boolean disable = isTranscribing || isWaiting;
+            boolean disable = stages.busy();
             recordContainer.setEnabled(!disable);
             recordContainer.setAlpha(disable ? 0.5f : 1.0f);
         }
@@ -556,6 +582,8 @@ public class RustInputMethodService extends InputMethodService {
     // transcript), so the optional stage 2 runs here and calls back on the main
     // thread with either the cleaned text or the original one.
     public void onTextTranscribed(String text) {
+        stages.stage2Started();
+        updateUiState();
         CleanupPipeline.cleanAsync(this, text, this::deliverTranscribedText);
     }
 
@@ -563,8 +591,9 @@ public class RustInputMethodService extends InputMethodService {
         mainHandler.post(() -> {
             if (text == null || text.trim().isEmpty()) {
                 // Nothing recognized — don't insert a stray space.
+                stages.committed();
                 updateRecordButtonUI(false);
-                if (statusView != null) statusView.setText(R.string.voice_no_speech);
+                if (statusView != null) statusView.setText(R.string.ime_tap_to_record);
                 releaseAudioFocus();
                 if (pendingSwitchBack) {
                     pendingSwitchBack = false;
@@ -584,6 +613,7 @@ public class RustInputMethodService extends InputMethodService {
                 pendingCommitText = committed;
             }
             releaseAudioFocus();
+            stages.committed();
             updateRecordButtonUI(false);
             if (statusView != null) statusView.setText(R.string.ime_tap_to_record);
             if (pendingSwitchBack) {

@@ -34,6 +34,9 @@ public class VoiceRecognitionService extends RecognitionService {
 
     private static final String TAG = "OfflineVoiceInput";
 
+    /** Stage 2 starts before cleanup and ends only when results are delivered. */
+    private final DictationStages stages = new DictationStages();
+
     static {
         try {
             System.loadLibrary("c++_shared");
@@ -185,6 +188,7 @@ public class VoiceRecognitionService extends RecognitionService {
             // The recognizer is done with stage 1, so the optional stage 2 can
             // run over its text. Whatever comes back (cleaned text, or the raw
             // transcript when cleanup is off or fails) is reported as the result.
+            stages.stage2Started();
             CleanupPipeline.cleanAsync(VoiceRecognitionService.this, text, finalText -> post(cb -> {
                 ArrayList<String> hypotheses = new ArrayList<>();
                 hypotheses.add(finalText);
@@ -192,6 +196,7 @@ public class VoiceRecognitionService extends RecognitionService {
                 bundle.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, hypotheses);
                 // Some clients drop results without a score per hypothesis.
                 bundle.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{1.0f});
+                stages.committed();
                 cb.results(bundle);
             }, true));
         }
