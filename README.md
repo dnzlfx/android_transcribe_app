@@ -182,6 +182,20 @@ The built-in Parakeet TDT GGUF model (~485 MB) is automatically downloaded from 
     - Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Inference Backend:** [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) by CJ Pais / Handy Computer.
 
+### App icon
+
+The Koe mascot art was generated locally with `sd-cli` (stable-diffusion.cpp,
+`qwen-image-2.1-Q8_0.gguf`, Vulkan backend, 512×512, 20 steps, `euler`, CFG 6.0); the literal
+command, prompts and seeds are recorded in `assets/icon-v3-ai/aiarch/PROMPTS.md` (owner's
+workspace, not part of this repository). No third-party artwork, photo or franchise asset was
+used as input — the renders come from a text prompt whose negative prompt names
+`copyrighted character, existing franchise character`. The launcher resources are one-ink
+reductions (ink `#16181A` on `#EFEDE8`) of that render: head crop → `MaxFilter(5)` →
+`GaussianBlur(1.3)` → Otsu threshold → `MedianFilter(3)`, exported as
+`mipmap-{m,h,xh,xxh,xxxh}dpi` legacy icons plus a 432×432 adaptive foreground with all ink
+inside r ≤ 36 dp. Reproduce from the owner's workspace with
+`python3 assets/icon-v3-ai/mono_final.py app/src/main/res`.
+
 ## License
 
 [MIT](LICENSE)
