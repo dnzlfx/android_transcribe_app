@@ -7,25 +7,30 @@ import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.text.format.Formatter;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 
+import dev.notune.transcribe.cleanup.CleanupModeStore;
 import dev.notune.transcribe.cleanup.CleanupModelStore;
 
 import java.io.File;
@@ -112,6 +117,11 @@ public class ModelsActivity extends AppCompatActivity {
     private Button cleanupDeleteButton;
     private MaterialSwitch cleanupSwitch;
     private TextView cleanupStatus;
+    private Button cleanupModeButton;
+    private Button cleanupPairsButton;
+    private Button cleanupNewModeButton;
+    private Button cleanupEditModeButton;
+    private Button cleanupDeleteModeButton;
 
     private final ActivityResultLauncher<String[]> cleanupPicker =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(),
@@ -355,9 +365,20 @@ public class ModelsActivity extends AppCompatActivity {
         cleanupDeleteButton = findViewById(R.id.btn_cleanup_delete);
         cleanupSwitch = findViewById(R.id.switch_cleanup);
         cleanupStatus = findViewById(R.id.txt_cleanup_status);
+        cleanupModeButton = findViewById(R.id.btn_cleanup_mode);
+        cleanupPairsButton = findViewById(R.id.btn_cleanup_pairs);
+        cleanupNewModeButton = findViewById(R.id.btn_cleanup_new_mode);
+        cleanupEditModeButton = findViewById(R.id.btn_cleanup_edit_mode);
+        cleanupDeleteModeButton = findViewById(R.id.btn_cleanup_delete_mode);
 
         cleanupImportButton.setOnClickListener(v -> cleanupPicker.launch(new String[]{"*/*"}));
         cleanupDeleteButton.setOnClickListener(v -> confirmCleanupDelete());
+        cleanupModeButton.setOnClickListener(v -> showCleanupModeDialog());
+        cleanupPairsButton.setOnClickListener(v -> showCleanupPairsDialog());
+        cleanupNewModeButton.setOnClickListener(v -> showNewCleanupModeDialog());
+        cleanupEditModeButton.setOnClickListener(v -> showEditCleanupModeDialog());
+        cleanupDeleteModeButton.setOnClickListener(v -> confirmCleanupModeDelete());
+        CleanupModeStore.ensureBuiltins(this);
         refreshCleanup();
     }
 
@@ -366,13 +387,26 @@ public class ModelsActivity extends AppCompatActivity {
         cleanupSwitch.setOnCheckedChangeListener(null);
         cleanupSwitch.setEnabled(present);
         cleanupSwitch.setChecked(present && CleanupModelStore.isEnabled(this));
-        cleanupSwitch.setOnCheckedChangeListener(
-                (btn, checked) -> CleanupModelStore.setEnabled(this, checked));
+        cleanupSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            CleanupModelStore.setEnabled(this, checked);
+            refreshCleanup();
+        });
         cleanupDeleteButton.setEnabled(present);
         cleanupStatus.setText(present
                 ? getString(R.string.cleanup_model_present,
                         Formatter.formatShortFileSize(this, CleanupModelStore.file(this).length()))
                 : getString(R.string.cleanup_no_model));
+
+        boolean enabled = present && CleanupModelStore.isEnabled(this);
+        String mode = CleanupModeStore.active(this);
+        boolean userMode = !CleanupModeStore.isBuiltin(mode);
+        cleanupModeButton.setText(CleanupModeStore.name(this, mode));
+        cleanupModeButton.setEnabled(enabled);
+        cleanupPairsButton.setEnabled(enabled);
+        cleanupNewModeButton.setEnabled(enabled);
+        cleanupEditModeButton.setEnabled(enabled);
+        cleanupDeleteModeButton.setVisibility(userMode ? View.VISIBLE : View.GONE);
+        cleanupDeleteModeButton.setEnabled(enabled && userMode);
     }
 
     private void cleanupPickResult(Uri uri) {
@@ -394,6 +428,194 @@ public class ModelsActivity extends AppCompatActivity {
                 .setMessage(R.string.cleanup_delete_confirm)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     CleanupModelStore.delete(this);
+                    refreshCleanup();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    // --- Cleanup modes -----------------------------------------------------
+
+    private void showCleanupModeDialog() {
+        List<String> ids = CleanupModeStore.ids(this);
+        String[] labels = new String[ids.size()];
+        for (int i = 0; i < ids.size(); i++) labels[i] = CleanupModeStore.name(this, ids.get(i));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cleanup_mode_title)
+                .setSingleChoiceItems(labels, ids.indexOf(CleanupModeStore.active(this)),
+                        (dialog, which) -> {
+                            CleanupModeStore.setActive(this, ids.get(which));
+                            refreshCleanup();
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Replacement rules of the active mode: one row per rule, plus "add". */
+    private void showCleanupPairsDialog() {
+        String mode = CleanupModeStore.active(this);
+        List<String[]> rules = new ArrayList<>(CleanupModeStore.pairs(this, mode));
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad, pad, 0);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(box);
+        bindCleanupPairs(box, mode, rules);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.cleanup_pairs_title, CleanupModeStore.name(this, mode)))
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void bindCleanupPairs(LinearLayout box, String mode, List<String[]> rules) {
+        box.removeAllViews();
+        for (int i = 0; i < rules.size(); i++) {
+            final int index = i;
+            String[] rule = rules.get(i);
+            View row = getLayoutInflater().inflate(R.layout.item_cleanup_pair, box, false);
+            ((TextView) row.findViewById(R.id.txt_cleanup_pair))
+                    .setText(rule[0] + " => " + rule[1]);
+            row.findViewById(R.id.btn_cleanup_pair_edit)
+                    .setOnClickListener(v -> editCleanupPair(box, mode, rules, index));
+            row.findViewById(R.id.btn_cleanup_pair_delete).setOnClickListener(v -> {
+                rules.remove(index);
+                CleanupModeStore.setPairs(this, mode, rules);
+                bindCleanupPairs(box, mode, rules);
+            });
+            box.addView(row);
+        }
+        Button add = new Button(this);
+        add.setText(R.string.cleanup_pair_add);
+        add.setOnClickListener(v -> editCleanupPair(box, mode, rules, -1));
+        box.addView(add);
+    }
+
+    /** Adds ({@code index < 0}) or edits one rule; malformed input stays in the dialog. */
+    private void editCleanupPair(LinearLayout box, String mode, List<String[]> rules, int index) {
+        EditText input = new EditText(this);
+        input.setHint(R.string.cleanup_hint_pair);
+        input.setSingleLine(true);
+        if (index >= 0) input.setText(rules.get(index)[0] + " => " + rules.get(index)[1]);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(index >= 0 ? R.string.cleanup_pair_edit : R.string.cleanup_pair_add)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String[] rule = CleanupModeStore.parsePair(input.getText().toString());
+            if (rule == null) {
+                input.setError(getString(R.string.cleanup_err_pair_format));
+                return;
+            }
+            if (index >= 0) {
+                rules.set(index, rule);
+            } else {
+                rules.add(rule);
+            }
+            CleanupModeStore.setPairs(this, mode, rules);
+            dialog.dismiss();
+            bindCleanupPairs(box, mode, rules);
+        });
+    }
+
+    private void showNewCleanupModeDialog() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad, pad, 0);
+
+        EditText idInput = new EditText(this);
+        idInput.setHint(R.string.cleanup_hint_id);
+        idInput.setSingleLine(true);
+        EditText nameInput = new EditText(this);
+        nameInput.setHint(R.string.cleanup_hint_name);
+        nameInput.setSingleLine(true);
+        EditText instructionInput = new EditText(this);
+        instructionInput.setHint(R.string.cleanup_hint_instruction);
+        instructionInput.setMinLines(3);
+        instructionInput.setGravity(Gravity.TOP | Gravity.START);
+        box.addView(idInput);
+        box.addView(nameInput);
+        box.addView(instructionInput);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cleanup_new_mode_title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String id = idInput.getText().toString().trim();
+            if (!id.matches("[a-z0-9_]{1,32}")) {
+                idInput.setError(getString(R.string.cleanup_err_id_invalid));
+                return;
+            }
+            if (CleanupModeStore.ids(this).contains(id)) {
+                idInput.setError(getString(R.string.cleanup_err_id_taken));
+                return;
+            }
+            String name = nameInput.getText().toString();
+            String instruction = instructionInput.getText().toString();
+            if (name.trim().isEmpty()) {
+                nameInput.setError(getString(R.string.cleanup_err_required));
+                return;
+            }
+            if (instruction.trim().isEmpty()) {
+                instructionInput.setError(getString(R.string.cleanup_err_required));
+                return;
+            }
+            if (!CleanupModeStore.create(this, id, name, instruction)) {
+                idInput.setError(getString(R.string.cleanup_err_id_taken));
+                return;
+            }
+            CleanupModeStore.setActive(this, id);
+            refreshCleanup();
+            dialog.dismiss();
+        });
+    }
+
+    /** Built-in instructions are read-only; their pairs stay editable. */
+    private void showEditCleanupModeDialog() {
+        String mode = CleanupModeStore.active(this);
+        boolean builtin = CleanupModeStore.isBuiltin(mode);
+
+        EditText input = new EditText(this);
+        input.setMinLines(4);
+        input.setGravity(Gravity.TOP | Gravity.START);
+        input.setText(CleanupModeStore.instruction(this, mode));
+        input.setEnabled(!builtin);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cleanup_edit_mode_title)
+                .setMessage(builtin ? getString(R.string.cleanup_builtin_readonly) : null)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        if (builtin) return;
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            CleanupModeStore.setInstruction(this, mode, input.getText().toString());
+            refreshCleanup();
+            dialog.dismiss();
+        });
+    }
+
+    private void confirmCleanupModeDelete() {
+        String mode = CleanupModeStore.active(this);
+        if (CleanupModeStore.isBuiltin(mode)) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cleanup_delete_mode)
+                .setMessage(R.string.cleanup_delete_mode_confirm)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    CleanupModeStore.delete(this, mode);
+                    CleanupModeStore.setActive(this, "base");
                     refreshCleanup();
                 })
                 .setNegativeButton(android.R.string.cancel, null)

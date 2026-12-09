@@ -163,4 +163,32 @@
     <string name="cleanup_enabled_desc">Ha effetto solo se è importato un modello di pulizia.</string>
     <string name="cleanup_delete">Elimina modello di pulizia</string>
     <string name="cleanup_delete_confirm">Eliminare il modello di pulizia dallo spazio dell\'app?</string>
+
+    <!-- Cleanup modes -->
+    <string name="cleanup_mode_label">Modalità di pulizia</string>
+    <string name="cleanup_mode_title">Modalità di pulizia</string>
+    <string name="cleanup_mode_base">Base</string>
+    <string name="cleanup_mode_formal">Formale</string>
+    <string name="cleanup_mode_casual">Informale</string>
+    <string name="cleanup_mode_token_saver">Risparmio token</string>
+    <string name="cleanup_pairs">Sostituzioni</string>
+    <string name="cleanup_pairs_title">Sostituzioni per «%1$s»</string>
+    <string name="cleanup_pair_add">Aggiungi regola</string>
+    <string name="cleanup_pair_edit">Modifica regola</string>
+    <string name="cleanup_pair_delete">Elimina regola</string>
+    <string name="cleanup_hint_pair">origine =&gt; destinazione</string>
+    <string name="cleanup_hint_id">Identificatore (a-z, 0-9, _)</string>
+    <string name="cleanup_hint_name">Nome</string>
+    <string name="cleanup_hint_instruction">Istruzione</string>
+    <string name="cleanup_new_mode">Nuova modalità</string>
+    <string name="cleanup_new_mode_title">Nuova modalità di pulizia</string>
+    <string name="cleanup_edit_mode">Modifica istruzione</string>
+    <string name="cleanup_edit_mode_title">Istruzione</string>
+    <string name="cleanup_delete_mode">Elimina modalità</string>
+    <string name="cleanup_delete_mode_confirm">Eliminare questa modalità e le sue sostituzioni?</string>
+    <string name="cleanup_err_id_invalid">L’identificatore deve avere 1-32 caratteri: a-z, 0-9, _</string>
+    <string name="cleanup_err_id_taken">L’identificatore è riservato o già esistente</string>
+    <string name="cleanup_err_pair_format">Usa il formato origine =&gt; destinazione, entrambi i lati compilati</string>
+    <string name="cleanup_err_required">Il nome e l’istruzione non possono essere vuoti</string>
+    <string name="cleanup_builtin_readonly">Le modalità integrate hanno un’istruzione fissa</string>
 </resources>
