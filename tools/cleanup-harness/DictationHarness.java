@@ -134,8 +134,8 @@ public final class DictationHarness {
         CleanupPipeline.cleanAsync(ctx, "Hola, hola, hola, hola.", text -> {
             busyBeforeCommit2.set(s2.busy());
             delivered2.set(text);
-            latch2.countDown();
             s2.committed();
+            latch2.countDown();
         });
         await(latch2);
         check("9ii-busy-before-commit", busyBeforeCommit2.get(), "true", "" + busyBeforeCommit2.get());
@@ -157,13 +157,14 @@ public final class DictationHarness {
         CleanupNative.RET = "Hola.";
         CleanupNative.SLEEP_MS = 23000;
         CountDownLatch sinkFired = new CountDownLatch(1);
+        AtomicBoolean sinkReached = new AtomicBoolean(false);
         AtomicBoolean stayedBusy = new AtomicBoolean(true);
         AtomicBoolean busyAtSink = new AtomicBoolean(false);
         AtomicInteger samples = new AtomicInteger();
         AtomicReference<String> delivered3 = new AtomicReference<>("<none>");
         Thread sampler = new Thread(() -> {
             try {
-                while (!sinkFired.await(200, TimeUnit.MILLISECONDS)) {
+                while (!sinkReached.get() && !sinkFired.await(200, TimeUnit.MILLISECONDS)) {
                     samples.incrementAndGet();
                     if (!s3.busy()) stayedBusy.set(false);
                 }
@@ -173,10 +174,11 @@ public final class DictationHarness {
         });
         sampler.start();
         CleanupPipeline.cleanAsync(ctx, "Hola, hola, hola, hola.", text -> {
+            sinkReached.set(true);
             busyAtSink.set(s3.busy());
             delivered3.set(text);
-            sinkFired.countDown();
             s3.committed();
+            sinkFired.countDown();
         });
         boolean arrived = sinkFired.await(30, TimeUnit.SECONDS);
         sampler.join(2000);
