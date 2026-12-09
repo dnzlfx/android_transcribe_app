@@ -135,11 +135,15 @@ public final class CleanupPipeline {
     public static void cleanAsync(Context ctx, String raw, Consumer<String> sink) {
         final Context app = ctx.getApplicationContext();
         final String basis = raw == null ? "" : deterministic(raw);
+        final boolean enabled = CleanupModelStore.isEnabled(app);
+        final boolean hasModel = CleanupModelStore.exists(app);
         if (raw == null || raw.trim().isEmpty()) {
+            logRoute("empty", "raw");
             deliver(sink, raw);
             return;
         }
-        if (!CleanupModelStore.isEnabled(app) || !CleanupModelStore.exists(app)) {
+        if (!enabled || !hasModel) {
+            logRoute(!enabled ? "disabled" : "no_model", "basis");
             deliver(sink, basis);
             return;
         }
@@ -159,8 +163,15 @@ public final class CleanupPipeline {
                 Log.w(TAG, "cleanup failed; using raw text", e.getCause());
                 out = basis;
             }
+            // One line per call: the deciding gate and what the caller receives.
+            logRoute("clean", out.equals(basis) ? "basis (fallback)" : "model/pairs");
             deliver(sink, out);
         });
+    }
+
+    /** One line per cleanAsync call, readable in logcat for both services. */
+    private static void logRoute(String gate, String delivery) {
+        Log.i(TAG, "cleanup route: gate=" + gate + " delivery=" + delivery);
     }
 
     private static void deliver(Consumer<String> sink, String text) {

@@ -254,12 +254,17 @@ pub fn stop_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
         // model settings changed since it was loaded.
         if !engine::is_current() {
             if let Err(_) = engine::ensure_loaded(&mut env, obj) {
+                engine::reset();
                 return;
             }
         }
 
         if let Some(eng_arc) = engine::get_engine() {
             let res = engine::transcribe_speech(&eng_arc, buffer);
+            // Stage 1 is over: drop the Arc and the process-wide voice model
+            // before notifying Java (stage 2 loads the text model here too).
+            drop(eng_arc);
+            engine::reset();
 
             match res {
                 Ok(text) => {
@@ -269,6 +274,7 @@ pub fn stop_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
                 Err(e) => notify_status(&mut env, obj, &format!("Error: {}", e)),
             }
         } else {
+            engine::reset();
             notify_status(&mut env, obj, "Error: model not loaded");
         }
     });
