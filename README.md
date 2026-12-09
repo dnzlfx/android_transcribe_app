@@ -199,3 +199,28 @@ inside r ≤ 36 dp. Reproduce from the owner's workspace with
 ## License
 
 [MIT](LICENSE)
+
+## Optional text cleanup model
+
+The app can run a **second, optional GGUF model** over the transcript: the
+speech model produces the raw text first, is done with it, and only then a small
+local LLM removes filler words and repetitions and fixes capitalisation and
+punctuation. Both stages run one after the other on a single background thread,
+so only one model is ever loaded at a time.
+
+**Import**: *Models → Cleanup model*, pick a `.gguf` file. It is copied to the
+app's private storage as `cleanup.gguf` and never shows up in the speech-model
+list. The cleanup switch only turns on once a model is imported.
+
+**Without it** the app behaves exactly like the original: the cleanup stage is
+off by default, needs no model, and adds no permissions or network access.
+
+The cleanup stage is best-effort by design. It has a hard 20 s timeout and, if
+the call times out, fails, or returns something that does not look like a rewrite
+of what was dictated (empty, far too short or too long, or wrapped in
+meta-commentary), the raw transcript is inserted instead. A dictation is never
+lost or silently dropped.
+
+The active mode (`base`, `formal`, `casual`, `token_saver`, or a user mode)
+adds an instruction to the prompt and can carry a `pairs.txt` word-replacement
+list matched case-insensitively on whole words before the model is called.

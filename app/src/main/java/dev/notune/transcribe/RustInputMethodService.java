@@ -22,6 +22,8 @@ import android.content.res.ColorStateList;
 import android.view.ContextThemeWrapper;
 import java.io.File;
 
+import dev.notune.transcribe.cleanup.CleanupPipeline;
+
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.MaterialColors;
 
@@ -550,8 +552,14 @@ public class RustInputMethodService extends InputMethodService {
         }
     }
 
-    // Called from Rust
+    // Called from Rust. Stage 1 is over by now (the engine handed us the
+    // transcript), so the optional stage 2 runs here and calls back on the main
+    // thread with either the cleaned text or the original one.
     public void onTextTranscribed(String text) {
+        CleanupPipeline.cleanAsync(this, text, this::deliverTranscribedText);
+    }
+
+    private void deliverTranscribedText(String text) {
         mainHandler.post(() -> {
             if (text == null || text.trim().isEmpty()) {
                 // Nothing recognized — don't insert a stray space.
