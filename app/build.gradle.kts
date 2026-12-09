@@ -144,6 +144,11 @@ val cargoNdkBuild by tasks.registering(Exec::class) {
     // error at load (see check_cpu_features in src/engine.rs) instead of
     // crashing mid-inference.
     environment("TRANSCRIBE_CMAKE_ARGS", "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16")
+    // No `make` on this host (and none is required): both CMake builds here
+    // (transcribe-cpp-sys and llmclean) use the ninja that ships with the SDK's
+    // cmake. Without this, the crates that build through the `cmake` crate
+    // default to "Unix Makefiles" and fail before compiling anything.
+    environment("CMAKE_GENERATOR", "Ninja")
 
     val jniLibsDir = project.file("src/main/jniLibs")
 
@@ -174,6 +179,16 @@ val cargoNdkBuild by tasks.registering(Exec::class) {
             }
             val destDir = File(jniLibsDir, abi)
             destDir.mkdirs()
+
+            // cargo-ndk only copies the libraries of the packages it actually
+            // rebuilt, so the second cdylib of the workspace (stage-2 cleanup,
+            // libllmclean.so) is copied here, before stripping.
+            val llmclean = rootProject.file("target/$triple/release/libllmclean.so")
+            if (!llmclean.exists()) {
+                throw GradleException("libllmclean.so not built at: ${llmclean.absolutePath}")
+            }
+            llmclean.copyTo(File(destDir, "libllmclean.so"), overwrite = true)
+
             libcpp.copyTo(File(destDir, "libc++_shared.so"), overwrite = true)
             println("Copied libc++_shared.so ($abi) from NDK")
 

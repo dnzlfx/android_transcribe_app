@@ -3,6 +3,11 @@ name = "android_transcribe_app"
 version = "0.1.0"
 edition = "2021"
 
+# Stage-2 text cleanup lives in its own cdylib (libllmclean.so) so the
+# speech engine and the LLM never share a native library.
+[workspace]
+members = ["llmclean"]
+
 [lib]
 crate-type = ["cdylib"]
 
