@@ -1,0 +1,9 @@
+{
+  "vendor": [
+    {
+      "path": "llmclean/third_party/llama.cpp",
+      "upstream": "https://github.com/ggml-org/llama.cpp",
+      "commit": "1579b02545274244eb159d204218d8dfab37baf0"
+    }
+  ]
+}

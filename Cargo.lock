@@ -389,6 +389,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "llmclean"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "jni",
+]
+
+[[package]]
 name = "log"
 version = "0.4.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
