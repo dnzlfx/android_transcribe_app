@@ -114,6 +114,9 @@ dependencies {
         implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22")
         implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22")
     }
+
+    // JVM tests for the shared cleanup path (no Robolectric: local stubs).
+    testImplementation("junit:junit:4.13.2")
 }
 
 // ---------------------------------------------------------------------------

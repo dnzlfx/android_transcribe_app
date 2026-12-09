@@ -248,6 +248,8 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
     class: JClass,
 ) {
     Java_dev_notune_transcribe_VoiceRecognitionService_cancelNative(env, class);
+    // onDestroy: drop the process-wide voice model off the main thread.
+    std::thread::spawn(engine::reset);
 }
 
 // --- Audio + endpointing ------------------------------------------------------
@@ -339,6 +341,7 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
 
     // ~0.2s minimum of audio to bother transcribing.
     if buffer.len() < 3200 {
+        engine::reset();
         call_error(&mut env, target, ERROR_NO_MATCH);
         clear_session(&shared);
         return;
@@ -346,6 +349,7 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
 
     if !engine::is_current() {
         if engine::ensure_loaded(&mut env, target).is_err() {
+            engine::reset();
             call_error(&mut env, target, ERROR_SERVER);
             clear_session(&shared);
             return;
@@ -355,6 +359,11 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
     match engine::get_engine() {
         Some(eng_arc) => {
             let res = engine::transcribe_speech(&eng_arc, buffer);
+            // Stage 1 is over. Release our Arc and the process-wide voice
+            // model before Java starts stage 2: the text model is loaded in
+            // this same process, and a Java future.cancel cannot interrupt JNI.
+            drop(eng_arc);
+            engine::reset();
             // The client may have cancelled (and started a new session)
             // while this ran; its result must not be delivered anymore.
             if shared.cancelled.load(Ordering::SeqCst) {
@@ -370,7 +379,10 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
                 }
             }
         }
-        None => call_error(&mut env, target, ERROR_SERVER),
+        None => {
+            engine::reset();
+            call_error(&mut env, target, ERROR_SERVER);
+        },
     }
 
     clear_session(&shared);
