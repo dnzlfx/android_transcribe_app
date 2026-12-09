@@ -46,4 +46,9 @@ public final class DictationStages {
     public synchronized Phase phase() {
         return phase;
     }
+
+    /** Returns to IDLE so a finished (or abandoned) attempt never leaves the UI stuck. */
+    public synchronized void reset() {
+        phase = Phase.IDLE;
+    }
 }

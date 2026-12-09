@@ -232,30 +232,37 @@ public class RustInputMethodService extends InputMethodService {
             });
 
             recordContainer.setOnClickListener(v -> {
-                if (!recordContainer.isEnabled()) return;
-
-                // Check microphone permission
-                if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    if (statusView != null) statusView.setText(R.string.ime_need_mic);
-                    if (hintView != null) hintView.setText(R.string.ime_need_mic_hint);
-                    return;
-                }
-
-                if (!isRecording && !ModelStore.hasAnyModel(this)) {
-                    updateUiState();
-                    return;
-                }
-
-                if (isRecording) {
-                    finishCapture();
-                } else {
-                    if (isPauseAudioEnabled()) {
-                        audioPauser.request(this);
-                        pauseAudioActive = true;
-                    }
-                    startRecording();
-                    updateRecordButtonUI(true);
+                // Stop is unconditional: never gate it on the button's enabled
+                // state, the phase, the microphone or the presence of a model.
+                boolean micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED;
+                RecordTap.Action action = RecordTap.decide(
+                        isRecording, stages.phase(), micGranted, ModelStore.hasAnyModel(this));
+                switch (action) {
+                    case STOP:
+                        finishCapture();
+                        return;
+                    case UNSTICK:
+                        // Do not start a new capture while stage 2 is in flight;
+                        // the next tap arrives with a clean IDLE phase.
+                        stages.reset();
+                        updateUiState();
+                        return;
+                    case NEED_PERMISSION:
+                        if (statusView != null) statusView.setText(R.string.ime_need_mic);
+                        if (hintView != null) hintView.setText(R.string.ime_need_mic_hint);
+                        return;
+                    case NO_MODEL:
+                        updateUiState();
+                        return;
+                    case START:
+                        if (isPauseAudioEnabled()) {
+                            audioPauser.request(this);
+                            pauseAudioActive = true;
+                        }
+                        startRecording();
+                        updateRecordButtonUI(true);
+                        return;
                 }
             });
 
@@ -395,6 +402,7 @@ public class RustInputMethodService extends InputMethodService {
                     Log.w(TAG, "cancelRecording failed, falling back to stopRecording", t);
                     try { stopRecording(); } catch (Throwable ignored) { }
                 }
+                stages.reset();
                 updateRecordButtonUI(false);
                 // A cancelled dictation never reaches a commit callback.
                 stages.failed();
@@ -498,6 +506,7 @@ public class RustInputMethodService extends InputMethodService {
     public void onDestroy() {
         super.onDestroy();
         cleanupNative(this);
+        stages.reset();
         releaseAudioFocus();
     }
 
@@ -521,7 +530,9 @@ public class RustInputMethodService extends InputMethodService {
             }
             if (status != null && status.startsWith("Error")) {
                 stages.failed();
+                stages.reset();
                 releaseAudioFocus();
+                updateUiState();
             }
         });
     }
@@ -534,7 +545,8 @@ public class RustInputMethodService extends InputMethodService {
             if (hintView != null) hintView.setText(R.string.ime_tap_to_record);
             if (progressBar != null) progressBar.setVisibility(View.GONE);
             if (recordContainer != null) {
-                recordContainer.setEnabled(false);
+                // The processing state is visual only: stop must stay tappable.
+                recordContainer.setEnabled(true);
                 recordContainer.setAlpha(0.5f);
             }
             return;
@@ -564,13 +576,13 @@ public class RustInputMethodService extends InputMethodService {
             progressBar.setVisibility(View.GONE);
         }
 
-        // Disable the button only while busy. After an error it stays usable:
-        // most errors are transient (no audio, storage was full while
-        // extracting the model, mic busy), and the next attempt retries.
+        // Processing is only a visual state: the container stays enabled in
+        // every phase so the tap that stops a recording is never discarded.
+        // After an error most failures are transient and the next attempt retries.
         if (recordContainer != null) {
-            boolean disable = stages.busy();
-            recordContainer.setEnabled(!disable);
-            recordContainer.setAlpha(disable ? 0.5f : 1.0f);
+            boolean busy = stages.busy();
+            recordContainer.setEnabled(true);
+            recordContainer.setAlpha(busy ? 0.5f : 1.0f);
         }
 
         if (hintView != null && !isRecording) {
@@ -588,37 +600,44 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private void deliverTranscribedText(String text) {
+        // CleanupPipeline's 20 s watchdog always delivers here (timeout or
+        // native failure included), so this finally covers every termination.
         mainHandler.post(() -> {
-            if (text == null || text.trim().isEmpty()) {
-                // Nothing recognized — don't insert a stray space.
+            try {
+                if (text == null || text.trim().isEmpty()) {
+                    // Nothing recognized — don't insert a stray space.
+                    stages.committed();
+                    updateRecordButtonUI(false);
+                    if (statusView != null) statusView.setText(R.string.ime_tap_to_record);
+                    releaseAudioFocus();
+                    if (pendingSwitchBack) {
+                        pendingSwitchBack = false;
+                        switchAwayFromVoiceKeyboard();
+                    }
+                    return;
+                }
+                String committed = text + " ";
+                InputConnection ic = getCurrentInputConnection();
+                if (inputActive && ic != null) {
+                    commitTranscribedText(ic, committed);
+                } else {
+                    // No editor is focused right now (common on long transcribes where
+                    // a web field in Firefox/Gemini dropped focus while we processed
+                    // audio). Committing now would be silently dropped, so defer the
+                    // text until a field is focused again instead of losing it.
+                    pendingCommitText = committed;
+                }
+                releaseAudioFocus();
                 stages.committed();
                 updateRecordButtonUI(false);
                 if (statusView != null) statusView.setText(R.string.ime_tap_to_record);
-                releaseAudioFocus();
                 if (pendingSwitchBack) {
                     pendingSwitchBack = false;
                     switchAwayFromVoiceKeyboard();
                 }
-                return;
-            }
-            String committed = text + " ";
-            InputConnection ic = getCurrentInputConnection();
-            if (inputActive && ic != null) {
-                commitTranscribedText(ic, committed);
-            } else {
-                // No editor is focused right now (common on long transcribes where
-                // a web field in Firefox/Gemini dropped focus while we processed
-                // audio). Committing now would be silently dropped, so defer the
-                // text until a field is focused again instead of losing it.
-                pendingCommitText = committed;
-            }
-            releaseAudioFocus();
-            stages.committed();
-            updateRecordButtonUI(false);
-            if (statusView != null) statusView.setText(R.string.ime_tap_to_record);
-            if (pendingSwitchBack) {
-                pendingSwitchBack = false;
-                switchAwayFromVoiceKeyboard();
+            } finally {
+                stages.reset();
+                updateUiState();
             }
         });
     }

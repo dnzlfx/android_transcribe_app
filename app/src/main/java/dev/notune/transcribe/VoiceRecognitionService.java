@@ -93,6 +93,7 @@ public class VoiceRecognitionService extends RecognitionService {
     @Override
     protected void onStopListening(Callback callback) {
         try {
+            stages.reset();
             stopListening();
         } catch (Throwable t) {
             Log.e(TAG, "stopListening failed", t);
@@ -106,6 +107,7 @@ public class VoiceRecognitionService extends RecognitionService {
             session = null;
         }
         try {
+            stages.reset();
             cancelNative();
         } catch (Throwable t) {
             Log.e(TAG, "cancel failed", t);
@@ -116,6 +118,7 @@ public class VoiceRecognitionService extends RecognitionService {
     public void onDestroy() {
         if (session != null) session.end();
         try {
+            stages.reset();
             destroyNative();
         } catch (Throwable t) {
             Log.e(TAG, "destroyNative failed", t);
@@ -190,18 +193,23 @@ public class VoiceRecognitionService extends RecognitionService {
             // transcript when cleanup is off or fails) is reported as the result.
             stages.stage2Started();
             CleanupPipeline.cleanAsync(VoiceRecognitionService.this, text, finalText -> post(cb -> {
-                ArrayList<String> hypotheses = new ArrayList<>();
-                hypotheses.add(finalText);
-                Bundle bundle = new Bundle();
-                bundle.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, hypotheses);
-                // Some clients drop results without a score per hypothesis.
-                bundle.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{1.0f});
-                stages.committed();
-                cb.results(bundle);
+                try {
+                    ArrayList<String> hypotheses = new ArrayList<>();
+                    hypotheses.add(finalText);
+                    Bundle bundle = new Bundle();
+                    bundle.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, hypotheses);
+                    // Some clients drop results without a score per hypothesis.
+                    bundle.putFloatArray(SpeechRecognizer.CONFIDENCE_SCORES, new float[]{1.0f});
+                    stages.committed();
+                    cb.results(bundle);
+                } finally {
+                    stages.reset();
+                }
             }, true));
         }
 
         public void onError(int errorCode) {
+            stages.reset();
             post(cb -> cb.error(errorCode), true);
         }
 
