@@ -85,7 +85,9 @@ static BUSY: Mutex<()> = Mutex::new(());
 static BACKEND: Once = Once::new();
 
 /// Owning wrapper: closes the llama.cpp session and logs the free on every exit
-/// path, success, failure and panic alike.
+/// path, success, failure and panic alike. A Java-side timeout only cancels the
+/// Future: JNI inference keeps running, so this is where the text model is
+/// actually released (no second session is opened meanwhile; WORKER serialises).
 struct Session(*mut c_void);
 
 impl Drop for Session {

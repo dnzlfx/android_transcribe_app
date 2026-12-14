@@ -411,6 +411,12 @@ pub fn is_engine_loaded() -> bool {
 /// `ensure_loaded*` call reloads with the current model selection. Waits for
 /// an in-flight load to finish first, so a reload can't race a load of the
 /// previous selection. Call from a background thread.
+///
+/// Stage-1 callers invoke this before handing the transcript to stage 2: the
+/// text model is loaded in this same process, so the voice model (~485 MB)
+/// must not stay resident while it runs. An `Arc` already handed to a running
+/// transcription keeps that engine alive until it returns; this only drops the
+/// process-wide reference.
 pub fn reset() {
     let (lock, cvar) = &*LOAD_STATE;
     let mut state = lock.lock().unwrap();

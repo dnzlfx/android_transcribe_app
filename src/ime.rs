@@ -3,6 +3,7 @@ use jni::JNIEnv;
 use once_cell::sync::Lazy;
 use std::sync::Mutex;
 
+use crate::engine;
 use crate::voice_session::{self, VoiceSessionState};
 
 static IME_STATE: Lazy<Mutex<Option<VoiceSessionState>>> = Lazy::new(|| Mutex::new(None));
@@ -31,6 +32,8 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_
     {
         *guard = None;
     }
+    // onDestroy: release the process-wide voice model off the main thread.
+    std::thread::spawn(engine::reset);
 }
 
 #[no_mangle]
